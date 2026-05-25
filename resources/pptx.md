@@ -17,8 +17,9 @@ python scripts/office/unpack.py presentation.pptx unpacked/  # Raw XML
 
 | Tình huống | Dùng |
 |---|---|
-| Có template/file mẫu | Unpack → sửa XML → Pack (xem `office-xml.md`) |
-| Tạo từ đầu | `pptxgenjs` (Node.js): `npm install -g pptxgenjs` |
+| Tạo/sửa PPTX cơ bản | `python-pptx` — mặc định cho slide, text boxes, images, tables, shapes |
+| Có template/file mẫu cần giữ layout chính xác | Unpack → sửa XML → Pack (xem `office-xml.md`) hoặc PowerPoint COM khi cần fidelity cao |
+| Tạo từ đầu với thiết kế rất phức tạp | Cân nhắc `pptxgenjs` (Node.js) nếu Python không đủ kiểm soát layout |
 
 ---
 
@@ -78,6 +79,7 @@ Xem `standards/color/pptx-palettes.md` cho 10 bộ màu gợi ý.
 ## Dependencies
 
 ```
-pip install "markitdown[pptx]" Pillow
-npm install -g pptxgenjs
+pip install python-pptx "markitdown[pptx]" Pillow
+# Optional advanced layout path only when needed:
+# npm install -g pptxgenjs
 ```

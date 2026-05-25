@@ -8,9 +8,9 @@ Hướng dẫn tạo và thao tác file DOCX bằng Python và Node.js.
 
 | Công cụ | Ngôn ngữ | Dùng cho |
 |---|---|---|
-| `python-docx` | Python | Tạo DOCX từ đầu, format sau Pandoc |
-| `docx` (docx-js) | Node.js | Tạo DOCX có thiết kế phức tạp (đề xuất, báo cáo) |
-| Unpack/Pack XML | Python | Sửa sâu cấu trúc XML khi thư viện không đủ |
+| `python-docx` | Python | Mặc định cho DOCX mới: báo cáo, công văn, bảng, heading, ảnh, format sau Pandoc |
+| Unpack/Pack XML | Python | Giữ nguyên format template hoặc sửa sâu cấu trúc XML khi thư viện không đủ |
+| `docx` (docx-js) | Node.js | Tùy chọn nâng cao khi cần thiết kế phức tạp/pixel control mà Python không đủ |
 
 ---
 
@@ -18,10 +18,11 @@ Hướng dẫn tạo và thao tác file DOCX bằng Python và Node.js.
 
 | Tình huống | Dùng |
 |---|---|
-| Tạo đề xuất / báo cáo đẹp | `docx-js` (Node.js) — kiểm soát pixel-perfect |
+| Tạo DOCX mới phổ thông | `python-docx` — mặc định cho báo cáo, công văn, bảng, ảnh, heading |
+| Tạo đề xuất / báo cáo cần thiết kế rất phức tạp | Cân nhắc `docx-js` (Node.js) nếu Python không đủ kiểm soát layout |
 | Format sách sau Pandoc convert | `python-docx` — xem `scripts/format/` |
 | Giữ nguyên format file mẫu, chỉ thay nội dung | Unpack/Pack XML — xem `office-xml.md` |
-| Chuyển đổi MD → DOCX đơn giản | Pandoc — xem `convert.md` |
+| Chuyển đổi MD → DOCX đơn giản | `scripts/convert/convert_md_to_docx.py` hoặc Pandoc — xem `convert.md` |
 
 ---
 
@@ -113,7 +114,8 @@ const CONTENT_WIDTH = 9071; // PAGE_WIDTH - LEFT - RIGHT
 
 ```
 pip install python-docx
-npm install docx
+# Optional advanced layout path only when needed:
+# npm install docx
 ```
 
 <!--  -->

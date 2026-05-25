@@ -13,6 +13,16 @@ Mọi xử lý PDF chạy local, **không upload lên cloud** (bảo mật dữ 
 
 ---
 
+## Decision flow
+
+1. Thử trích text 1-3 trang đại diện bằng `pdfplumber`.
+2. Nếu text rỗng hoặc gần rỗng, phân loại là PDF scan/image-based.
+3. Với PDF scan, hỏi người dùng phạm vi trang và mức fidelity mong muốn trước khi OCR/tái tạo.
+4. Nếu không có OCR/vision local phù hợp, không giả vờ extract thành công; báo giới hạn và đề xuất tái tạo thủ công từ ảnh/trang đã chọn.
+5. Với PDF dài hoặc nhạy cảm, xử lý theo page range đã xác nhận thay vì toàn bộ file.
+
+---
+
 ## Thao tác PDF digital
 
 | Thao tác | Lệnh |

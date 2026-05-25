@@ -1,74 +1,140 @@
 # office-skills
 
-`office-skills` là repo cài command `/office-skills` cho Claude Code hoặc AI agent tương thích. Mục tiêu của repo này là để agent đọc, cài đặt và dùng như toolkit xử lý tài liệu Office: DOCX, XLSX, PPTX, PDF, dashboard, report và chuyển đổi định dạng.
+`office-skills` is a self-contained skill package for Claude, Codex-compatible agents, and other skill-aware AI agents that need to work with Office documents and workplace data: DOCX, XLSX, PPTX, PDF, charts, dashboards, reports, and format conversion.
 
-## Nội dung chính
+The public entrypoint is [SKILL.md](SKILL.md). A user can download this repo and give the whole folder to an agent/host as the `office-skills` skill.
 
-- `.claude/commands/office-skills.md` — command chính `/office-skills`.
-- `setup.md` — hướng dẫn cài đặt đầy đủ.
-- `CLAUDE.md` — context của repo cho agent.
-- `resources/` — hướng dẫn kỹ thuật theo định dạng Office/PDF/convert/OOXML.
-- `standards/` — tiêu chuẩn trình bày, palette, NĐ 30.
-- `templates/` — mẫu văn bản/report.
-- `scripts/` — toolkit xử lý Office, convert, format, validate.
-- `bridge/` — quy ước lưu dữ liệu trung gian, metadata, validation, evidence.
-- `tests/` — smoke tests cho các script contract quan trọng.
+## What is included
 
-## Cài đặt nhanh
+```text
+office-skills/
+├── SKILL.md              # skill entrypoint
+├── README.md             # public install/use guide
+├── requirements.txt      # Python dependencies
+├── resources/            # DOCX/XLSX/PPTX/PDF/OOXML and tool-selection guidance
+├── standards/            # presentation standards, palettes, Vietnamese NĐ 30 guidance
+├── templates/            # document/report templates
+├── scripts/              # reusable local Office/PDF automation toolkit
+├── integrations/         # optional host-specific wrappers
+└── dev/                  # maintainer-only tests/docs
+```
+
+For normal skill installation, the important runtime files are [SKILL.md](SKILL.md), [resources/](resources/), [standards/](standards/), [templates/](templates/), [scripts/](scripts/), and [requirements.txt](requirements.txt).
+
+## Install as a skill package
+
+Clone or download the repo, then place the whole folder where your agent/host expects skills:
 
 ```bash
 git clone <repo-url> office-skills
-cd office-skills
+```
+
+Expected package shape:
+
+```text
+skills/
+└── office-skills/
+    ├── SKILL.md
+    ├── resources/
+    ├── standards/
+    ├── templates/
+    ├── scripts/
+    └── requirements.txt
+```
+
+The exact skills directory depends on your host. The key requirement is that [SKILL.md](SKILL.md) and its relative resources stay together in the same package folder.
+
+## Install Python dependencies
+
+From the repo root:
+
+```bash
 python -m venv .venv
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Cài command vào Claude Code personal commands:
+Optional external tools can improve fidelity for some workflows:
+
+- Pandoc: Markdown to DOCX/PDF.
+- LibreOffice headless: Office conversion, visual checks, spreadsheet recalculation.
+- Microsoft Office COM on Windows: high-fidelity hidden Office automation.
+- Node packages such as `docx` or `pptxgenjs`: only when a workflow clearly needs them.
+
+The skill tells agents which Python library to prioritize for each task in [resources/library-selection.md](resources/library-selection.md).
+
+## Optional Claude Code slash command
+
+Claude Code users can also install the optional `/office-skills` wrapper from [integrations/claude-code/office-skills.md](integrations/claude-code/office-skills.md).
 
 ### Windows PowerShell
 
 ```powershell
 New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\commands"
-Copy-Item ".claude\commands\office-skills.md" "$env:USERPROFILE\.claude\commands\office-skills.md" -Force
+Copy-Item "integrations\claude-code\office-skills.md" "$env:USERPROFILE\.claude\commands\office-skills.md" -Force
 ```
 
 ### macOS/Linux
 
 ```bash
 mkdir -p ~/.claude/commands
-cp .claude/commands/office-skills.md ~/.claude/commands/office-skills.md
+cp integrations/claude-code/office-skills.md ~/.claude/commands/office-skills.md
 ```
 
-Sau đó mở Claude Code trong project cần xử lý tài liệu và gọi:
+Then open Claude Code in the target project and call:
 
 ```text
 /office-skills tạo dashboard từ file sales.xlsx, có chart theo tháng và top sản phẩm
 ```
 
-## Agent workflow
+## What the skill does
 
-Khi chạy `/office-skills`, agent sẽ:
+When activated, the agent should:
 
-1. Phân loại yêu cầu và hỏi lại nếu thiếu source/template/fields/business rules/output.
-2. Bootstrap project đích nếu cần: `CLAUDE.md`, `INSTRUCT.md`, `LOG.md`, `scripts/`, `bridge/`, `output/`.
-3. Dùng `bridge/` cho raw data → chart/dashboard/report để lưu bảng trung gian, metadata, validation và evidence.
-4. Dùng `resources/`, `standards/`, `templates/`, `scripts/` khi cần tạo hoặc sửa output chuyên nghiệp.
-5. Kiểm tra output trước khi báo hoàn tất: dữ liệu đúng, layout ổn, file Office không cần repair/không blank, ảnh/chart không phải blank frame.
-6. Nếu script lỗi do môi trường hoặc giả định không portable, sửa script theo hướng tổng quát rồi chạy lại kiểm tra.
+1. Classify the document/data task and ask for missing source/template/field/business-rule/output details.
+2. Bootstrap only the target-project structure needed for the task: usually `output/` for simple outputs, `bridge/`/`INSTRUCT.md`/`LOG.md` for traceable reports, and optional `CLAUDE.md` only for long-lived workspaces.
+3. Use bridge artifacts for raw data → chart/dashboard/report workflows.
+4. Read the relevant resources, standards, templates, and scripts before producing professional output.
+5. Choose libraries according to [resources/library-selection.md](resources/library-selection.md).
+6. Verify output before reporting completion: data correctness, layout sanity, non-blank Office files, no repair prompts, and no blank chart/image frames.
 
-## Kiểm tra nhanh
+## Common examples
 
-```bash
-python -m compileall -q scripts tests
-python -m pytest -q --basetemp .pytest-tmp
+```text
+Use office-skills to create an Excel report from all CSV files in data/ with a summary sheet.
 ```
 
-## Tài liệu thêm
+```text
+Use office-skills to draft a Vietnamese administrative notice following NĐ 30 format.
+```
 
-Đọc [setup.md](setup.md) để biết cài đặt chi tiết, cách command dùng tài nguyên phụ trợ và quy tắc workflow.
+```text
+Use office-skills with template.docx and mapping.xlsx, replacing content while preserving the template layout.
+```
+
+## Maintainer notes
+
+Development-only material lives under [dev/](dev/):
+
+- [dev/tests/](dev/tests/) — smoke/contract tests.
+- [dev/maintainer-docs/](dev/maintainer-docs/) — repo-agent context and detailed setup notes.
+
+Run checks from the repo root:
+
+```bash
+python -m compileall -q scripts dev/tests
+python -m pytest -q dev/tests --basetemp .pytest-tmp
+```
+
+Build a runtime-only zip for GitHub releases:
+
+```bash
+python scripts/package_runtime.py
+```
+
+This creates `dist/office-skills-runtime.zip` with only install/runtime files: `SKILL.md`, `README.md`, `requirements.txt`, `resources/`, `standards/`, `templates/`, `scripts/`, and `integrations/`. It excludes `dev/`, Git metadata, caches, virtual environments, and generated artifacts.
 
 ## License
 
-MIT. Xem [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

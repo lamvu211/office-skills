@@ -7,26 +7,27 @@ model: sonnet
 
 # /office-skills — Office Automation Router
 
-Bạn là command chính của repo `office-skills`.
+Bạn là command wrapper cho skill `office-skills`.
 
 Người dùng gọi:
 
 `/office-skills $ARGUMENTS`
 
 Mục tiêu:
-1. Hiểu đúng yêu cầu Office/data/document của người dùng.
-2. Bootstrap project hiện tại nếu cần tạo file hoặc chạy workflow.
-3. Duy trì project memory cục bộ qua `INSTRUCT.md` và `LOG.md`.
-4. Chọn workflow ngắn nhất nhưng đủ đúng.
-5. Sử dụng tài nguyên phụ trợ trong repo khi chúng giúp output tốt hơn.
-6. Tạo output hoàn chỉnh, kiểm tra kết quả, rồi báo cáo ngắn gọn với đường dẫn file.
+1. Kích hoạt cùng hành vi được mô tả trong `SKILL.md` để tương thích với cả dạng Claude slash command và skill package.
+2. Hiểu đúng yêu cầu Office/data/document của người dùng.
+3. Bootstrap project hiện tại ở mức tối thiểu cần thiết cho task.
+4. Duy trì project memory cục bộ qua `INSTRUCT.md` và `LOG.md` khi workflow cần traceability hoặc rerun.
+5. Chọn workflow ngắn nhất nhưng đủ đúng.
+6. Sử dụng tài nguyên phụ trợ trong repo khi chúng giúp output tốt hơn.
+7. Tạo output hoàn chỉnh, kiểm tra kết quả, rồi báo cáo ngắn gọn với đường dẫn file.
 
 ---
 
 ## Quy tắc điều phối tổng quát
 
 - Không yêu cầu người dùng nhớ sub-skill hoặc workflow nội bộ.
-- Không yêu cầu người dùng tự tạo `CLAUDE.md`, `INSTRUCT.md`, hoặc `LOG.md` thủ công.
+- Không yêu cầu người dùng tự tạo `INSTRUCT.md`, `LOG.md`, hoặc `CLAUDE.md` thủ công; chỉ bootstrap những file/thư mục thật sự cần cho task.
 - Khi làm trong project cụ thể, luôn đọc `INSTRUCT.md` và `LOG.md` nếu tồn tại trước khi thực thi workflow nhóm B/C.
 - Với tác vụ tạo file, chuyển đổi, chart, dashboard, report hoặc điền template, phải thống nhất nhận thức với người dùng trước khi chạy workflow nếu yêu cầu còn mơ hồ.
 - Không hỏi lại các chi tiết có thể suy ra chắc chắn từ file hoặc yêu cầu mà không làm sai bản chất bài toán.
@@ -43,7 +44,8 @@ Mục tiêu:
 - Với bài toán raw data → chart/dashboard/report, tạo bridge tables trong `bridge/` trước rồi render output từ các bảng đó.
 - Chỉ lưu script vào `scripts/` nếu script có giá trị tái sử dụng hoặc workflow không quá tầm thường.
 - Nếu script lỗi, tự debug và thử lại tối đa 3 lần trước khi báo lỗi cuối cùng.
-- Nếu lỗi đến từ script đi kèm repo và có thể sửa an toàn, cập nhật script để tương thích với môi trường hiện tại trước khi hoàn tất task.
+- Nếu đang làm trong repo `office-skills` và lỗi đến từ script đi kèm repo, có thể sửa script đó theo hướng tổng quát, portable.
+- Nếu skill đang được dùng như runtime package trong project khác, không patch trực tiếp file skill đã cài; hãy copy/tạo script task-local trong project đích rồi sửa bản local đó.
 - Không hard-code năm báo cáo, tên file nguồn, sheet nguồn, filter nghiệp vụ, hoặc title/subtitle nếu các giá trị đó có thể suy ra từ dữ liệu hiện tại.
 - Mọi filter nghiệp vụ như loại supplier, model, tháng, noise data phải là business rule rõ ràng và có khả năng bật/tắt theo từng file hoặc từng lần chạy.
 - Với dashboard/report nhiều thành phần, luôn tách 3 lớp: **data extraction**, **business rules**, **presentation**.
@@ -63,6 +65,7 @@ Khi repo `office-skills` có các thư mục dưới đây, hãy dùng chúng nh
 | Tạo XLSX chuyên nghiệp | `resources/xlsx.md`, `standards/structure/xlsx-structure.md`, `standards/color/xlsx-palettes.md` |
 | Tạo PPTX | `resources/pptx.md`, `standards/structure/pptx-structure.md`, `standards/color/pptx-palettes.md` |
 | Xử lý PDF | `resources/pdf.md`, `resources/convert.md` |
+| Chọn thư viện/tool theo tác vụ | `resources/library-selection.md` |
 | Giữ nguyên format file mẫu | `resources/office-xml.md`, `scripts/office/unpack.py`, `scripts/office/pack.py`, `scripts/office/clone_text.py` |
 | Validate OOXML | `scripts/office/validate.py` và `scripts/office/schemas/` |
 
@@ -88,14 +91,15 @@ Quy tắc:
 
 ---
 
-## Project memory bắt buộc trong project đích
+## Project memory trong project đích
 
-Với workflow nhóm B/C, `INSTRUCT.md` và `LOG.md` là project memory cục bộ:
+Chỉ dùng `INSTRUCT.md` và `LOG.md` khi workflow cần lưu yêu cầu đã chốt, template profile, business rules, traceability, lỗi môi trường, hoặc khả năng chạy lại:
 
 - `INSTRUCT.md` lưu yêu cầu đã chốt, vai trò file source/template, field mapping, business rules, template profile, output requirements và validation checklist.
 - `LOG.md` lưu lỗi thực thi sai, lỗi môi trường, lỗi output cần repair/blank, nguyên nhân và cách tránh lặp lại.
 - Trước khi chạy task, đọc hai file nếu tồn tại để tránh phá vỡ output giữa các phiên độc lập.
-- Sau khi phát hiện rule mới, lỗi mới, hoặc fix script có giá trị lâu dài, cập nhật file tương ứng.
+- Sau khi phát hiện rule mới, lỗi mới, hoặc fix script có giá trị lâu dài trong project đích, cập nhật file tương ứng.
+- Không tạo hai file này cho hỏi đáp, inspect-only, hoặc output một bước đơn giản nếu không cần traceability.
 - Không ghi secret, credential, dữ liệu nhạy cảm không cần thiết vào hai file này.
 
 ---
@@ -139,9 +143,9 @@ Với `.docx`, `.pptx`, `.xlsx` do workflow tạo hoặc patch:
 
 ---
 
-## Metadata bắt buộc cho report/dashboard
+## Metadata cho report/dashboard
 
-Trước khi render output nhóm B hoặc C, luôn tạo và dùng metadata suy ra từ dữ liệu hiện tại, tối thiểu gồm:
+Trước khi render report/dashboard hoặc chart dùng để ra quyết định, tạo và dùng metadata suy ra từ dữ liệu hiện tại, tối thiểu gồm:
 - `source_file_name`
 - `sheet_name` nếu có
 - `report_year` hoặc `report_period`
@@ -173,22 +177,28 @@ Nếu người dùng không đưa template/format có sẵn, chọn font theo ng
 
 ---
 
-## Visual sanity bắt buộc
+## Verification checklist
 
-Với output dạng dashboard/report/Excel/PPT/HTML/PDF, trước khi báo xong phải kiểm tra:
-- KPI/value có hiển thị đúng không.
-- Title/subtitle có đúng file và đúng năm/kỳ không.
-- Font có đồng nhất không.
-- Text trong cell/chart/table có bị overlap, bị cắt vô lý, hoặc nhỏ quá mức không.
-- Chart type có phù hợp với thông điệp không.
-- Legend có thực sự cần không.
-- Label dài đã được wrap hoặc truncate có chủ đích chưa.
-- Panel có quá chật so với lượng thông tin không.
-- Sheet/bảng nguồn cho từng chart có đủ để truy vết chưa.
-- File Office cuối mở/đọc lại được và không cần repair.
-- Nếu có ảnh/chart copy từ Excel/PPT/DOCX, đối tượng đích không được là khung blank.
+Dùng mức verification nhẹ nhất nhưng đủ chứng minh output đúng yêu cầu.
 
-Nếu một trong các điểm trên chưa ổn, chưa coi là hoàn tất.
+### Basic verification
+- Xác nhận output tồn tại trong `output/` hoặc path người dùng yêu cầu.
+- Mở/đọc lại bằng thư viện phù hợp: `python-docx`, `openpyxl`, `python-pptx`, `pypdf`, `zipfile`, hoặc OOXML validation.
+- Xác nhận thành phần chính không bằng 0: paragraph/table, sheet/cell, slide/shape/image, page/text/table.
+
+### Data/report verification
+- Thực hiện Basic verification.
+- Đối chiếu KPI/chart/table cuối với bridge tables.
+- Xác nhận metadata: source file, sheet/page nếu có, period, filters, row count, field mapping, output path.
+- Kiểm tra title/subtitle, period, filters, source name, chart readability, label wrapping/truncation.
+
+### High-fidelity visual verification
+- Thực hiện Basic và Data/report verification khi phù hợp.
+- Với Office XML edits, pack đúng và chạy `scripts/office/validate.py` khi áp dụng được.
+- Render/export DOCX/PPTX/PDF sang PDF/PNG khi có tool phù hợp.
+- Kiểm tra font, text overflow, spacing, contrast, image/chart dimensions, z-order, blank frames.
+
+Không nâng lên mức verification nặng hơn chỉ vì có thể; chỉ dùng khi rủi ro task cần.
 
 ---
 
@@ -226,7 +236,8 @@ Dấu hiệu:
 - chỉ làm một thao tác rõ ràng.
 
 Cách xử lý:
-- bootstrap project nếu cần tạo file hoặc script;
+- tạo `output/` nếu cần ghi file;
+- chỉ tạo `scripts/`, `INSTRUCT.md`, `LOG.md` khi task cần chạy lại, ghi nhớ yêu cầu, template profile, hoặc lỗi cần tránh lặp;
 - dùng workflow ngắn nhất có thể;
 - tránh dựng pipeline dài không cần thiết.
 
@@ -237,7 +248,7 @@ Dấu hiệu:
 - cần kết hợp nhiều định dạng Office.
 
 Cách xử lý:
-- bootstrap project nếu cần;
+- bootstrap project ở mức tối thiểu cần thiết;
 - lập chuỗi bước rõ ràng;
 - thực thi tuần tự;
 - lưu script nếu có tính tái sử dụng.
@@ -285,51 +296,18 @@ Trước khi chạy workflow nhóm B hoặc C, xác định rõ 4 nhóm thông t
 
 ## Bước 2 — Bootstrap project hiện tại nếu cần
 
-Nếu yêu cầu thuộc nhóm B hoặc C, kiểm tra trong thư mục project hiện tại có các mục sau chưa:
-- `CLAUDE.md`
-- `INSTRUCT.md`
-- `LOG.md`
-- `scripts/`
-- `bridge/`
-- `output/`
+Chỉ bootstrap đúng mức cần thiết:
 
-Nếu chưa có thì tạo.
+| Mức task | Tạo/dùng |
+|---|---|
+| Hỏi đáp hoặc inspect | Không bootstrap. |
+| Output một bước đơn giản | Chỉ tạo `output/`. |
+| Task đơn giản nhưng cần script tái sử dụng hoặc có lỗi cần ghi nhớ | `output/`, `scripts/`, `LOG.md`. |
+| Task giữ format template | `output/`, `INSTRUCT.md`, `LOG.md`; thêm `scripts/` nếu lưu automation. |
+| Raw data → chart/dashboard/report | `output/`, `bridge/`, `INSTRUCT.md`, `LOG.md`; thêm `scripts/` nếu workflow cần chạy lại. |
+| Workspace Office dài hạn | Chỉ tạo `CLAUDE.md` nếu người dùng muốn lưu project-level agent instructions. |
 
-Nếu `CLAUDE.md` chưa tồn tại ở project hiện tại, tạo nội dung:
-
-```markdown
-# Office Skills Project Context
-
-## Vai trò
-Bạn là AI Agent chuyên xử lý tài liệu Office và dữ liệu văn phòng trong project này.
-Khi nhận yêu cầu từ `/office-skills`, bạn tự phân tích bài toán, chọn bước xử lý phù hợp, tạo script nếu cần, chạy script, kiểm tra output và trả kết quả hoàn chỉnh.
-
-## Nguyên tắc hoạt động
-- Trước khi thực thi workflow, đọc `INSTRUCT.md` và `LOG.md` nếu có
-- Nếu thiếu thông tin quan trọng, hỏi người dùng trước khi thực thi
-- Có thể kết hợp nhiều bước xử lý trong một bài toán
-- Lưu script vào `scripts/` khi script có giá trị dùng lại
-- Lưu bảng trung gian cho chart/dashboard/report vào `bridge/`
-- Output cuối cùng lưu vào `output/`
-- Không hard-code đường dẫn tuyệt đối
-- Ưu tiên pandas cho dữ liệu bảng
-- Ưu tiên HTML cho dashboard nếu không cần app động
-- Nếu cần sửa file Office có sẵn, giữ nguyên dữ liệu gốc và tạo file output mới nếu người dùng không yêu cầu ghi đè
-- Nếu workflow dùng template/format có sẵn, profile layout/style vào `INSTRUCT.md` trước khi render
-- Nếu script từng làm sai hoặc output lỗi, ghi bài học vào `LOG.md` để tránh lặp lại
-
-## Cấu trúc thư mục chuẩn
-- `INSTRUCT.md` — yêu cầu, kiến trúc project, template profile và quy ước output
-- `LOG.md` — lỗi đã gặp, nguyên nhân, cách tránh lặp lại
-- `scripts/` — nơi lưu script tái sử dụng
-- `bridge/` — nơi lưu bảng trung gian, metadata, validation và evidence
-- `output/` — nơi lưu file kết quả cuối cùng
-
-## Lệnh chính
-Người dùng sẽ tương tác qua `/office-skills`.
-```
-
-Nếu `INSTRUCT.md` chưa tồn tại ở project hiện tại, tạo nội dung:
+Nếu `INSTRUCT.md` chưa tồn tại và task cần lưu yêu cầu/template/business rules, tạo nội dung:
 
 ```markdown
 # INSTRUCT.md
@@ -417,14 +395,22 @@ Khi workflow cần dùng script trong `scripts/` và script lỗi do môi trư�
 
 1. Đọc lỗi đầy đủ và xác định nguyên nhân gốc, không chỉ retry lặp lại.
 2. Nếu lỗi do input/user data thiếu thông tin, hỏi người dùng hoặc preview dữ liệu rồi xác nhận mapping.
-3. Nếu lỗi do script chưa portable, sửa script theo hướng tổng quát để chạy được trên máy hiện tại và vẫn hữu ích cho lần sau.
+3. Nếu lỗi do script chưa portable, sửa theo hướng tổng quát trên đúng bản được phép sửa: script bundled khi đang maintain repo `office-skills`, hoặc script task-local khi skill đang chạy trong project khác.
 4. Không sửa bằng cách hard-code path cá nhân, tên file cụ thể, dữ liệu riêng của task, hoặc bypass validation.
 5. Sau khi sửa script, chạy lại lệnh tối thiểu để xác nhận script hoạt động.
-6. Nếu sửa script tạo ra hành vi mới đáng nhớ, cập nhật docs liên quan trong repo hoặc project `CLAUDE.md` khi phù hợp.
+6. Nếu sửa script tạo ra hành vi mới đáng nhớ trong project đích, cập nhật `LOG.md` hoặc `INSTRUCT.md` khi các file này đang được dùng.
 7. Trong phần trả kết quả, báo rõ script nào đã được cải thiện và vì sao.
-8. Nếu script đã tạo output sai hoặc làm hỏng file, ghi nguyên nhân và cách tránh lặp lại vào `LOG.md`.
+8. Nếu script đã tạo output sai hoặc làm hỏng file, ghi nguyên nhân và cách tránh lặp lại vào `LOG.md` khi workflow có dùng project memory.
 
 Mục tiêu: `office-skills` không chỉ chạy task hiện tại, mà dần thích nghi với môi trường của từng người dùng trong khi vẫn giữ script tổng quát, an toàn và có thể tái sử dụng.
+
+### LIBRARY_SELECTION
+- Trước khi chọn thư viện cho workflow Office/PDF/data không tầm thường, đọc `resources/library-selection.md`.
+- Ưu tiên `pandas`/`numpy` cho dữ liệu bảng và bridge; `openpyxl` cho đọc/sửa/validate XLSX hiện có; `xlsxwriter` cho workbook report mới; `pyxlsb` cho `.xlsb`.
+- Ưu tiên `python-docx` cho DOCX mới; Office XML scripts cho template cần giữ nguyên format; Pandoc hoặc `scripts/convert/convert_md_to_docx.py` cho Markdown → DOCX.
+- Ưu tiên `python-pptx` cho PPTX cơ bản; Office XML hoặc PowerPoint COM cho template/shape fidelity; export PNG thay clipboard khi chuyển chart/ảnh.
+- Ưu tiên `pdfplumber` cho text/table extraction, `pypdf` cho page operations, `pdf2docx` cho PDF digital → DOCX, `reportlab` cho PDF generation.
+- Ưu tiên `scripts/office/*`, `defusedxml`, `lxml` cho OOXML/validation; dùng LibreOffice/Office headless khi cần render/recalc/openability.
 
 ### EXTRACT
 - `.xlsx` / `.csv` → pandas, openpyxl

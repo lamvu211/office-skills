@@ -1,9 +1,23 @@
 # Generated workflow outputs in task projects
 output/
-bridge/**/*.xlsx
-bridge/**/*.csv
-bridge/**/*.json
-!bridge/README.md
+bridge/
+!resources/bridge.md
+
+# Local workflow/build artifacts
+.pytest-tmp/
+unpacked/
+unpacked-*/
+*_unpacked/
+*.unpacked/
+*.converted.*
+*.generated.*
+*.rendered.*
+*.validation.log
+*.qa.log
+*.pptx.png
+*.docx.pdf
+*.pptx.pdf
+*.xlsx.pdf
 
 # Python
 __pycache__/
@@ -12,8 +26,16 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.cache/
+.tox/
+.nox/
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
+dist/
+build/
+*.egg-info/
 
 # Virtual environments
 .venv/
@@ -24,6 +46,11 @@ env/
 .env
 .env.*
 !.env.example
+
+# Claude local config/runtime
+.claude/settings*.json
+.claude/projects/
+.claude/history*
 
 # Office temporary files
 ~$*.docx
